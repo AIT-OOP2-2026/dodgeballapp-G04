@@ -2,15 +2,15 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>注文管理システム</title>
+    <title>ドッジボール戦績管理アプリ</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
 </head>
 <body>
-    <h1>注文管理システム</h1>
+    <h1>ドッジボール戦績管理アプリ</h1>
     <ul>
       <li><a href="{{ url_for('user.list') }}">ユーザー</a></li>
-      <li><a href="{{ url_for('product.list') }}">製品</a></li>
-      <li><a href="{{ url_for('order.list') }}">注文</a></li>
+      <li><a href="{{ url_for('result.list') }}">個人の勝敗</a></li>
+      <li><a href="{{ url_for('order.list') }}">誰が誰にボールを当てた</a></li>
     </ul>
 </body>
 </html>

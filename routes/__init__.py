@@ -1,10 +1,9 @@
 from .user import user_bp
-from .product import product_bp
-from .order import order_bp
+from .result import result_bp
+from .hit import order_bp
 
-# Blueprintをリストとしてまとめる
 blueprints = [
-  user_bp,
-  product_bp,
-  order_bp
+    user_bp,
+    result_bp,
+    order_bp
 ]
