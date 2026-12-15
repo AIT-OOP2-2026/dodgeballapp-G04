@@ -1,46 +1,35 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <title>勝敗編集</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+ <meta charset="UTF-8">
+ <title>勝敗編集</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
 </head>
 <body>
-    <h1>勝敗を編集</h1>
-    <ul class="breadcrumb">
-        <li><a href="{{ url_for('index') }}">HOME</a></li>
-        <li><a href="{{ url_for('product.list') }}">勝敗一覧</a></li>
-        <li>勝敗編集</li>
-    </ul>
+ <h1>勝敗を編集</h1>
+ <ul class="breadcrumb">
+ <li><a href="{{ url_for('index') }}">HOME</a></li>
+ <li><a href="{{ url_for('result.list') }}">勝敗一覧</a></li>
+ <li>勝敗編集</li>
+ </ul>
 
-    <form action="{{ url_for('record.edit', record_id=record.id) }}" method="post">
+ <form action="{{ url_for('result.edit', result_id=record.id) }}" method="post">
+ <label>ユーザー:
+ <select name="user_id" required>
+ {% for user in users %}
+ <option value="{{ user.id }}" {% if record.user.id == user.id %}selected{% endif %}>{{ user.name }}</option>
+ {% endfor %}
+ </select>
+ </label><br>
 
-        <label>ユーザー:
-            <select name="user_id" required>
-                {% for user in users %}
-                    <option value="{{ user.id }}"
-                        {% if user.id == record.user_id %}selected{% endif %}>
-                        {{ user.name }}
-                    </option>
-                {% endfor %}
-            </select>
-        </label><br>
+ <label>勝敗:
+ <select name="outcome" required>
+ <option value="win" {% if record.outcome == 'win' %}selected{% endif %}>勝ち</option>
+ <option value="lose" {% if record.outcome == 'lose' %}selected{% endif %}>負け</option>
+ </select>
+ </label><br>
 
-        <label>結果:
-            <select name="result" required>
-                <option value="win"
-                    {% if record.result == 'win' %}selected{% endif %}>
-                    勝ち
-                </option>
-                <option value="lose"
-                    {% if record.result == 'lose' %}selected{% endif %}>
-                    負け
-                </option>
-            </select>
-        </label><br>
-
-        <button type="submit">保存</button>
-
-    </form>
+ <button type="submit">保存</button>
+ </form>
 </body>
 </html>
