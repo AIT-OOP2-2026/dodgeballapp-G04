@@ -1,10 +1,11 @@
-from peewee import Model, CharField
+from peewee import Model, ForeignKeyField, CharField
 from .db import db
+from .user import User
 
 
 class Result(Model):
-    name = CharField()
-    result = CharField()
+    user = ForeignKeyField(User, backref='results')
+    outcome = CharField()
 
     class Meta:
         database = db

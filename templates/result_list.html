@@ -1,43 +1,42 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title>勝敗一覧</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+ <meta charset="UTF-8">
+ <title>勝敗一覧</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
 </head>
 <body>
-  <h1>{{ title }}</h1>
+ <h1>{{ title }}</h1>
+ <ul class="breadcrumb">
+ <li><a href="{{ url_for('index') }}">HOME</a></li>
+ <li><a href="{{ url_for('result.list') }}">勝敗一覧</a></li>
+ </ul>
 
-  <ul class="breadcrumb">
-    <li><a href="{{ url_for('index') }}">HOME</a></li>
-    <li><a href="{{ url_for('product.list') }}">勝敗一覧</a></li>
-  </ul>
+ <a href="{{ url_for('result.add') }}">新規勝敗追加</a>
 
-  <a href="{{ url_for('product.add') }}">新規勝敗追加</a>
-
-  <table>
-    <thead>
-      <tr>
-        <th>&nbsp;</th>
-        <th>ユーザー</th>
-        <th>勝敗</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      {% for record in items %}
-      <tr>
-        <td>
-          <a href="{{ url_for('product.edit', product_id=record.id) }}">
-            編集
-          </a>
-        </td>
-        <td>{{ record.name }}</td>
-        <td>{{ record.result }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-
-  </table>
+ <table>
+ <thead>
+ <tr>
+ <th>&nbsp;</th>
+ <th>ユーザー</th>
+ <th>勝敗</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for record in items %}
+ <tr>
+ <td><a href="{{ url_for('result.edit', result_id=record.id) }}">編集</a></td>
+ <td>{{ record.user.name }}</td>
+ <td>
+ {% if record.outcome == 'win' %}
+ 勝ち
+ {% elif record.outcome == 'lose' %}
+ 負け
+ {% endif %}
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
 </body>
 </html>
