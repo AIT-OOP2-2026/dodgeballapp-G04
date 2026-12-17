@@ -2,15 +2,194 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ドッジボール戦績管理アプリ</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .sidebar {
+            width: 230px;
+            flex-shrink: 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar li {
+            margin: 20px 0;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .graph-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .graph-box {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .graph-box h2 {
+            margin-top: 0;
+        }
+
+        .chart-area {
+            position: relative;
+            height: 300px;
+        }
+
+        .wide-box {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 800px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: auto;
+            }
+
+            .graph-container {
+                grid-template-columns: 1fr;
+            }
+
+            .wide-box {
+                grid-column: auto;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>ドッジボール戦績管理アプリ</h1>
-    <ul>
-      <li><a href="{{ url_for('user.list') }}">ユーザー</a></li>
-      <li><a href="{{ url_for('result.list') }}">個人の勝敗</a></li>
-      <li><a href="{{ url_for('hit.list') }}">誰が誰にボールを当てた</a></li>
-    </ul>
+
+    <div class="dashboard">
+
+        <!-- 左側のメニュー -->
+        <div class="sidebar">
+
+            <h1>ドッジボール戦績管理アプリ</h1>
+
+            <ul>
+                <li><a href="{{ url_for('user.list') }}">ユーザー</a></li>
+                <li><a href="{{ url_for('result.list') }}">個人の勝敗</a></li>
+                <li><a href="{{ url_for('hit.list') }}">誰が誰にボールを当てた</a></li>
+            </ul>
+
+        </div>
+
+        <!-- 右側のランキング -->
+        <div class="main-content">
+
+            <div class="graph-container">
+
+                <!-- 勝率ランキング -->
+                <div class="graph-box">
+
+                    <h2>勝率ランキング TOP5</h2>
+
+                    <div class="chart-area">
+                        <canvas id="resultRankingChart"></canvas>
+                    </div>
+
+                </div>
+
+                <!-- 当てたランキング -->
+                <div class="graph-box">
+
+                    <h2>当てたランキング TOP5</h2>
+
+                    <div class="chart-area">
+                        <p>今後追加予定</p>
+                        <canvas id="hitRankingChart"></canvas>
+                    </div>
+
+                </div>
+
+                <!-- キャッチしたランキング -->
+                <div class="graph-box wide-box">
+
+                    <h2>キャッチしたランキング TOP5</h2>
+
+                    <div class="chart-area">
+                        <p>今後追加予定</p>
+                        <canvas id="catchRankingChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 勝率ランキングのグラフ -->
+    <script>
+        const resultRanking = {{ top5 | default([], true) | tojson }};
+
+        const names = resultRanking.map(user => user.name);
+        const winRates = resultRanking.map(user => user.win_rate);
+
+        new Chart(document.getElementById('resultRankingChart'), {
+            type: 'bar',
+
+            data: {
+                labels: names,
+                datasets: [{
+                    label: '勝率（%）',
+                    data: winRates,
+                    backgroundColor: 'rgba(255, 99, 132, 0.3)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+
+                scales: {
+                    x: {
+                        min: 0,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: '勝率（%）'
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+    </script>
+
 </body>
 </html>
