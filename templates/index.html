@@ -132,7 +132,6 @@
                     <h2>キャッチしたランキング TOP5</h2>
 
                     <div class="chart-area">
-                        <p>今後追加予定</p>
                         <canvas id="catchRankingChart"></canvas>
                     </div>
 
@@ -238,5 +237,52 @@
         });
     </script>
 
+    <!-- キャッチしたランキングのグラフ -->
+    <script>
+        const catchRanking = {{ catch_top5 | default([], true) | tojson }};
+
+        const catchNames = catchRanking.map(user => user.name);
+        const catchCounts = catchRanking.map(user => user.catch_count);
+
+        new Chart(document.getElementById('catchRankingChart'), {
+            type: 'bar',
+
+            data: {
+                labels: catchNames,
+                datasets: [{
+                    label: 'キャッチ回数（回）',
+                    data: catchCounts,
+                    backgroundColor: 'rgba(75, 192, 192, 0.3)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        },
+                        title: {
+                            display: true,
+                            text: 'キャッチ回数（回）'
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+    </script>
 </body>
 </html>
