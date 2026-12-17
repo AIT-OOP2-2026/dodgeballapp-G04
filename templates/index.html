@@ -121,7 +121,6 @@
                     <h2>当てたランキング TOP5</h2>
 
                     <div class="chart-area">
-                        <p>今後追加予定</p>
                         <canvas id="hitRankingChart"></canvas>
                     </div>
 
@@ -178,6 +177,54 @@
                         title: {
                             display: true,
                             text: '勝率（%）'
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+    </script>
+
+    <!-- 当てたランキングのグラフ -->
+    <script>
+        const hitRanking = {{ hit_top5 | default([], true) | tojson }};
+
+        const hitNames = hitRanking.map(user => user.name);
+        const hitCounts = hitRanking.map(user => user.hit_count);
+
+        new Chart(document.getElementById('hitRankingChart'), {
+            type: 'bar',
+
+            data: {
+                labels: hitNames,
+                datasets: [{
+                    label: '当てた回数（回）',
+                    data: hitCounts,
+                    backgroundColor: 'rgba(54, 162, 235, 0.3)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        },
+                        title: {
+                            display: true,
+                            text: '当てた回数（回）'
                         }
                     }
                 },

@@ -1,13 +1,13 @@
-from flask import Blueprint, render_template
+from flask import Blueprint
 from peewee import fn, JOIN
 from models import User, Hit
 
-hit_ranking_bp = Blueprint('hit_ranking', __name__, url_prefix='/hits/ranking')
+hit_ranking_bp = Blueprint('hit_ranking', __name__)
 
 
 def get_hit_ranking():
     """
-    ユーザーIDごとの「当てた」回数を集計し、回数の多い順にリストで返す関数
+    ユーザーIDごとの「当てた」回数を集計し、多い順にリストで返す
     """
     query = (
         User
@@ -25,7 +25,6 @@ def get_hit_ranking():
         .order_by(fn.COUNT(Hit.id).desc())
     )
 
-    # 扱いやすいように辞書のリストに変換して返す
     ranking = []
     for user in query:
         ranking.append({
@@ -36,7 +35,11 @@ def get_hit_ranking():
     return ranking
 
 
-@hit_ranking_bp.route('/')
-def show_ranking():
-    ranking = get_hit_ranking()
-    return render_template('hit_ranking.html', title='当てた回数ランキング', ranking=ranking)
+# HOME画面に当てた回数TOP5を渡す
+@hit_ranking_bp.app_context_processor
+def inject_hit_ranking():
+    hit_ranking = get_hit_ranking()
+
+    return {
+        'hit_top5': hit_ranking[:5]
+    }
