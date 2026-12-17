@@ -1,5 +1,8 @@
+from flask import Blueprint
 from peewee import fn, JOIN
 from models import User, Hit
+
+catch_ranking_bp = Blueprint('catch_ranking', __name__)
 
 
 def get_catch_ranking():
@@ -30,3 +33,13 @@ def get_catch_ranking():
             'catch_count': user.catch_count
         })
     return ranking
+
+
+# HOME画面にキャッチ回数TOP5を渡す
+@catch_ranking_bp.app_context_processor
+def inject_catch_ranking():
+    catch_ranking = get_catch_ranking()
+
+    return {
+        'catch_top5': catch_ranking[:5]
+    }
