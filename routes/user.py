@@ -1,8 +1,23 @@
 from flask import Blueprint, render_template, request, redirect, url_for
-from models import User
+from models import User, Result, Hit
 
 # Blueprintの作成
 user_bp = Blueprint('user', __name__, url_prefix='/users')
+
+def _calc_ranks(values_by_user, reverse=True):
+    """{user_id: 値(またはNone)} から {user_id: 順位(またはNone)} を返す（同率は同順位）"""
+    scored = [(uid, v) for uid, v in values_by_user.items() if v is not None]
+    scored.sort(key=lambda x: x[1], reverse=reverse)
+
+    ranks = {uid: None for uid in values_by_user}
+    prev_val = None
+    prev_rank = 0
+    for i, (uid, val) in enumerate(scored, start=1):
+        if val != prev_val:
+            prev_rank = i
+            prev_val = val
+        ranks[uid] = prev_rank
+    return ranks
 
 
 @user_bp.route('/')
@@ -38,6 +53,65 @@ def edit(user_id):
 
     return render_template('user_edit.html', user=user)
 
-@user_bp.route('/personal/<user_id>')
+@user_bp.route('/personal/<int:user_id>')
 def personal(user_id):
-    return render_template('user_personal.html', user_id=user_id)
+    user = User.get_or_none(User.id == user_id)
+    if not user:
+        return redirect(url_for('user.list'))
+
+    user_ids = [u.id for u in User.select()]
+    wins = {uid: 0 for uid in user_ids}
+    losses = {uid: 0 for uid in user_ids}
+    hit_given = {uid: 0 for uid in user_ids}
+    catches = {uid: 0 for uid in user_ids}
+    hit_taken = {uid: 0 for uid in user_ids}
+
+    # Resultテーブルの集計（r.user_id を使うと余計なSELECTが発生しない）
+    for r in Result.select():
+        if r.user_id not in wins:
+            continue
+        if r.outcome == 'win':
+            wins[r.user_id] += 1
+        elif r.outcome == 'lose':
+            losses[r.user_id] += 1
+
+    # Hitテーブルの集計
+    # ※ models.py に追加したフィールド名と値に合わせて action / 'hit' / 'catch' を変更
+    for h in Hit.select():
+        if h.action == 'hit':
+            if h.thrower_id in hit_given:
+                hit_given[h.thrower_id] += 1
+            if h.target_id in hit_taken:
+                hit_taken[h.target_id] += 1
+        elif h.action == 'catch':
+            if h.target_id in catches:
+                catches[h.target_id] += 1
+
+    # 勝率（0戦のユーザーは順位対象外にするため None）
+    win_rates = {}
+    for uid in user_ids:
+        total = wins[uid] + losses[uid]
+        win_rates[uid] = round(wins[uid] / total * 100, 1) if total > 0 else None
+
+    win_rate_ranks = _calc_ranks(win_rates, reverse=True)
+    hit_given_ranks = _calc_ranks(hit_given, reverse=True)
+    catch_ranks = _calc_ranks(catches, reverse=True)
+    # 当たった回数は「少ない方が1位」。多い方を1位にするなら reverse=True に変更
+    hit_taken_ranks = _calc_ranks(hit_taken, reverse=False)
+
+    uid = user.id
+    stats = {
+        'wins': wins[uid],
+        'losses': losses[uid],
+        'total': wins[uid] + losses[uid],
+        'win_rate': win_rates[uid],
+        'win_rate_rank': win_rate_ranks[uid],
+        'hit_given': hit_given[uid],
+        'hit_given_rank': hit_given_ranks[uid],
+        'catch': catches[uid],
+        'catch_rank': catch_ranks[uid],
+        'hit_taken': hit_taken[uid],
+        'hit_taken_rank': hit_taken_ranks[uid],
+    }
+
+    return render_template('user_personal.html', user=user, stats=stats)
