@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>個人ページ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>個人ページ</h1>
+    <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">HOME</a></li>
+        <li><a href="{{ url_for('user.list') }}">ユーザー一覧</a></li>
+        <li>個人ページ</li>
+    </ul>
+
+    <p>ID: {{ user.id }} {{ user.name }}</p>
+
+    {% if stats.overall_ranking is not none %}
+        <h2>総合順位: {{ stats.overall_ranking }}位 / {{ stats.overall_total }}人</h2>
+        <p>（順位合計: {{ stats.ranking_sum }} / 平均順位: {{ stats.avg_ranking }}位）</p>
+    {% else %}
+        <h2>総合順位: データ不足（勝敗記録なし）</h2>
+    {% endif %}
+
+    <div style="max-width: 420px; margin: 16px auto;">
+        <canvas id="rankingRadarChart"></canvas>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>項目</th>
+                <th>記録</th>
+                <th>順位</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>勝率</td>
+                {% if stats.win_rate is not none %}
+                    <td>{{ stats.win_rate }}%（{{ stats.wins }}勝 {{ stats.losses }}敗）</td>
+                    <td>{{ stats.win_rate_ranking }}位 / {{ stats.win_rate_total }}人</td>
+                {% else %}
+                    <td>データなし</td>
+                    <td>-</td>
+                {% endif %}
+            </tr>
+            <tr>
+                <td>当てた</td>
+                <td>{{ stats.hit_given }}回</td>
+                <td>{{ stats.hit_given_ranking }}位 / {{ stats.total_users }}人</td>
+            </tr>
+            <tr>
+                <td>キャッチ</td>
+                <td>{{ stats.catch }}回</td>
+                <td>{{ stats.catch_ranking }}位 / {{ stats.total_users }}人</td>
+            </tr>
+            <tr>
+                <td>当たった回数</td>
+                <td>{{ stats.hit_taken }}回</td>
+                <td>{{ stats.hit_taken_ranking }}位 / {{ stats.total_users }}人</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ url_for('user.list') }}">一覧に戻る</a>
+
+    <script>
+        const radarData = {{ radar | tojson }};
+        const ctx = document.getElementById('rankingRadarChart');
+
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: radarData.labels,
+                datasets: [{
+                    label: '順位スコア',
+                    data: radarData.scores,
+                    fill: true,
+                    backgroundColor: 'rgba(54, 162, 235, 0.25)',
+                    borderColor: 'rgb(54, 162, 235)',
+                    pointBackgroundColor: 'rgb(54, 162, 235)',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 100,
+                        ticks: {
+                            stepSize: 25,
+                            backdropColor: 'transparent',
+                            callback: (value) => {
+                                if (value === 0) return '最下位';
+                                if (value === 100) return '1位';
+                                return '';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => radarData.tooltips[context.dataIndex]
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
