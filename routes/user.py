@@ -37,3 +37,7 @@ def edit(user_id):
         return redirect(url_for('user.list'))
 
     return render_template('user_edit.html', user=user)
+
+@user_bp.route('/personal/<user_id>')
+def personal(user_id):
+    return render_template('user_personal.html', user_id=user_id)

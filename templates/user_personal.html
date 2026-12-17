@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>個人ページ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    <p>ID: {{ user_id }}</p>
+    <a href="{{ url_for('user.list') }}">一覧に戻る</a>
+</body>
+</html>
