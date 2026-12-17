@@ -20,7 +20,7 @@
                 <th>ユーザー1</th>
                 <th>&nbsp;</th>
                 <th>ユーザー2</th>
-                <th>動作</th>
+                <th>結果</th>
             </tr>
         </thead>
         <tbody>
@@ -28,9 +28,9 @@
             <tr>
                 <td><a href="{{ url_for('hit.edit', hit_id=hit.id) }}">編集</a></td>
                 <td>{{ hit.thrower.name }}</td>
-                <td>が</td>
+                <td>→</td>
                 <td>{{ hit.target.name }}</td>
-                <td>に当てた</td>
+                <td>{{ hit.action }}</td>
             </tr>
             {% endfor %}
         </tbody>

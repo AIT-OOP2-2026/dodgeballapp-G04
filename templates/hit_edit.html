@@ -14,20 +14,26 @@
     </ul>
 
     <form action="{{ url_for('hit.edit', hit_id=hit.id) }}" method="post">
-        <label>ユーザー: 
+        <label>ユーザー1: 
             <select name="thrower_id" required>
                 {% for user in users %}
                     <option value="{{ user.id }}" {% if hit.thrower.id == user.id %}selected{% endif %}>{{ user.name }}</option>
                 {% endfor %}
             </select>
-        </label> が<br>
-        <label>ユーザー: 
+        </label><br>
+        <label>ユーザー2: 
             <select name="target_id" required>
                 {% for user in users %}
                     <option value="{{ user.id }}" {% if hit.target.id == user.id %}selected{% endif %}>{{ user.name }}</option>
                 {% endfor %}
             </select>
-        </label> に当てた<br>
+        </label><br>
+        <label>結果: 
+            <select name="action" required>
+                <option value="当てた" {% if hit.action == '当てた' %}selected{% endif %}>当てた</option>
+                <option value="キャッチ" {% if hit.action == 'キャッチ' %}selected{% endif %}>キャッチ</option>
+            </select>
+        </label><br>
         <button type="submit">保存</button>
     </form>
 </body>

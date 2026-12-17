@@ -1,7 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for
 from models import Hit, User
 
-# Blueprint名・URLはそのまま
 hit_bp = Blueprint('hit', __name__, url_prefix='/hits')
 
 
@@ -16,7 +15,8 @@ def add():
     if request.method == 'POST':
         thrower_id = request.form['thrower_id']
         target_id = request.form['target_id']
-        Hit.create(thrower=thrower_id, target=target_id)
+        action = request.form['action']
+        Hit.create(thrower=thrower_id, target=target_id, action=action)
         return redirect(url_for('hit.list'))
     
     users = User.select()
@@ -32,6 +32,7 @@ def edit(hit_id):
     if request.method == 'POST':
         hit.thrower = request.form['thrower_id']
         hit.target = request.form['target_id']
+        hit.action = request.form['action']
         hit.save()
         return redirect(url_for('hit.list'))
 
