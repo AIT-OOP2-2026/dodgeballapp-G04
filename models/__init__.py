@@ -2,12 +2,12 @@ from peewee import SqliteDatabase
 from .db import db
 from .user import User
 from .result import Result
-from .hit import Order
+from .hit import Hit
 
 MODELS = [
     User,
     Result,
-    Order,
+    Hit,
 ]
 
 def initialize_database():

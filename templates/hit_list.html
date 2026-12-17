@@ -9,10 +9,10 @@
     <h1>{{ title }}</h1>
     <ul class="breadcrumb">
         <li><a href="{{ url_for('index') }}">HOME</a></li>
-        <li><a href="{{ url_for('order.list') }}">記録一覧</a></li>
+        <li><a href="{{ url_for('hit.list') }}">記録一覧</a></li>
     </ul>
 
-    <a href="{{ url_for('order.add') }}">新規記録追加</a>
+    <a href="{{ url_for('hit.add') }}">新規記録追加</a>
     <table>
         <thead>
             <tr>
@@ -24,12 +24,12 @@
             </tr>
         </thead>
         <tbody>
-            {% for order in items %}
+            {% for hit in items %}
             <tr>
-                <td><a href="{{ url_for('order.edit', order_id=order.id) }}">編集</a></td>
-                <td>{{ order.thrower.name }}</td>
+                <td><a href="{{ url_for('hit.edit', hit_id=hit.id) }}">編集</a></td>
+                <td>{{ hit.thrower.name }}</td>
                 <td>が</td>
-                <td>{{ order.target.name }}</td>
+                <td>{{ hit.target.name }}</td>
                 <td>に当てた</td>
             </tr>
             {% endfor %}
