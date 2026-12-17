@@ -20,6 +20,15 @@ def _calc_ranks(values_by_user, reverse=True):
     return ranks
 
 
+def _rank_to_radar_score(rank, total_count):
+    """1位=100（端）、最下位=0（中心）に変換する"""
+    if rank is None:
+        return 0.0
+    if total_count <= 1:
+        return 100.0
+    return round((total_count - rank) / (total_count - 1) * 100, 1)
+
+
 @user_bp.route('/')
 def list():
     
@@ -60,13 +69,14 @@ def personal(user_id):
         return redirect(url_for('user.list'))
 
     user_ids = [u.id for u in User.select()]
+    total_users = len(user_ids)
+
     wins = {uid: 0 for uid in user_ids}
     losses = {uid: 0 for uid in user_ids}
     hit_given = {uid: 0 for uid in user_ids}
     catches = {uid: 0 for uid in user_ids}
     hit_taken = {uid: 0 for uid in user_ids}
 
-    # Resultテーブルの集計（r.user_id を使うと余計なSELECTが発生しない）
     for r in Result.select():
         if r.user_id not in wins:
             continue
@@ -75,8 +85,7 @@ def personal(user_id):
         elif r.outcome == 'lose':
             losses[r.user_id] += 1
 
-    # Hitテーブルの集計
-    # ※ models.py に追加したフィールド名と値に合わせて action / 'hit' / 'catch' を変更
+    # ※ models.py のフィールド名・値に合わせて action / 'hit' / 'catch' を調整
     for h in Hit.select():
         if h.action == 'hit':
             if h.thrower_id in hit_given:
@@ -87,7 +96,6 @@ def personal(user_id):
             if h.target_id in catches:
                 catches[h.target_id] += 1
 
-    # 勝率（0戦のユーザーは順位対象外にするため None）
     win_rates = {}
     for uid in user_ids:
         total = wins[uid] + losses[uid]
@@ -96,8 +104,24 @@ def personal(user_id):
     win_rate_ranks = _calc_ranks(win_rates, reverse=True)
     hit_given_ranks = _calc_ranks(hit_given, reverse=True)
     catch_ranks = _calc_ranks(catches, reverse=True)
-    # 当たった回数は「少ない方が1位」。多い方を1位にするなら reverse=True に変更
-    hit_taken_ranks = _calc_ranks(hit_taken, reverse=False)
+    hit_taken_ranks = _calc_ranks(hit_taken, reverse=False)  # 少ない方が1位
+
+    win_rate_total = sum(1 for v in win_rates.values() if v is not None)
+
+    # 総合順位（4項目の順位の和。小さいほど優秀）
+    # ※ 0戦で勝率が None のユーザーは総合順位の対象外（None）
+    overall_scores = {}
+    for uid in user_ids:
+        r_list = [
+            win_rate_ranks[uid],
+            hit_given_ranks[uid],
+            catch_ranks[uid],
+            hit_taken_ranks[uid],
+        ]
+        overall_scores[uid] = None if None in r_list else sum(r_list)
+
+    overall_ranks = _calc_ranks(overall_scores, reverse=False)
+    overall_total = sum(1 for v in overall_scores.values() if v is not None)
 
     uid = user.id
     stats = {
@@ -106,12 +130,37 @@ def personal(user_id):
         'total': wins[uid] + losses[uid],
         'win_rate': win_rates[uid],
         'win_rate_rank': win_rate_ranks[uid],
+        'win_rate_total': win_rate_total,
         'hit_given': hit_given[uid],
         'hit_given_rank': hit_given_ranks[uid],
         'catch': catches[uid],
         'catch_rank': catch_ranks[uid],
         'hit_taken': hit_taken[uid],
         'hit_taken_rank': hit_taken_ranks[uid],
+        'total_users': total_users,
+        'rank_sum': overall_scores[uid],
+        'avg_rank': round(overall_scores[uid] / 4, 2) if overall_scores[uid] is not None else None,
+        'overall_rank': overall_ranks[uid],
+        'overall_total': overall_total,
     }
 
-    return render_template('user_personal.html', user=user, stats=stats)
+    # レーダーチャート用データ
+    items = [
+        ('勝率', stats['win_rate_rank'], win_rate_total),
+        ('当てた', stats['hit_given_rank'], total_users),
+        ('キャッチ', stats['catch_rank'], total_users),
+        ('当たった回数', stats['hit_taken_rank'], total_users),
+    ]
+    radar = {
+        'labels': [
+            f'{name} ({rank}位)' if rank is not None else f'{name} (なし)'
+            for name, rank, _ in items
+        ],
+        'scores': [_rank_to_radar_score(rank, count) for _, rank, count in items],
+        'tooltips': [
+            f'{name}: {rank}位 / {count}人' if rank is not None else f'{name}: データなし'
+            for name, rank, count in items
+        ],
+    }
+
+    return render_template('user_personal.html', user=user, stats=stats, radar=radar)
