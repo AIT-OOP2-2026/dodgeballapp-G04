@@ -87,12 +87,12 @@ def personal(user_id):
 
     # ※ models.py のフィールド名・値に合わせて action / 'hit' / 'catch' を調整
     for h in Hit.select():
-        if h.action == 'hit':
+        if h.action == '当てた':
             if h.thrower_id in hit_given:
                 hit_given[h.thrower_id] += 1
             if h.target_id in hit_taken:
                 hit_taken[h.target_id] += 1
-        elif h.action == 'catch':
+        elif h.action == 'キャッチ':
             if h.target_id in catches:
                 catches[h.target_id] += 1
 
@@ -129,27 +129,27 @@ def personal(user_id):
         'losses': losses[uid],
         'total': wins[uid] + losses[uid],
         'win_rate': win_rates[uid],
-        'win_rate_rank': win_rate_ranks[uid],
+        'win_rate_ranking': win_rate_ranks[uid],
         'win_rate_total': win_rate_total,
         'hit_given': hit_given[uid],
-        'hit_given_rank': hit_given_ranks[uid],
+        'hit_given_ranking': hit_given_ranks[uid],
         'catch': catches[uid],
-        'catch_rank': catch_ranks[uid],
+        'catch_ranking': catch_ranks[uid],
         'hit_taken': hit_taken[uid],
-        'hit_taken_rank': hit_taken_ranks[uid],
+        'hit_taken_ranking': hit_taken_ranks[uid],
         'total_users': total_users,
-        'rank_sum': overall_scores[uid],
-        'avg_rank': round(overall_scores[uid] / 4, 2) if overall_scores[uid] is not None else None,
-        'overall_rank': overall_ranks[uid],
+        'ranking_sum': overall_scores[uid],
+        'avg_ranking': round(overall_scores[uid] / 4, 2) if overall_scores[uid] is not None else None,
+        'overall_ranking': overall_ranks[uid],
         'overall_total': overall_total,
     }
 
     # レーダーチャート用データ
     items = [
-        ('勝率', stats['win_rate_rank'], win_rate_total),
-        ('当てた', stats['hit_given_rank'], total_users),
-        ('キャッチ', stats['catch_rank'], total_users),
-        ('当たった回数', stats['hit_taken_rank'], total_users),
+        ('勝率', stats['win_rate_ranking'], win_rate_total),
+        ('当てた', stats['hit_given_ranking'], total_users),
+        ('キャッチ', stats['catch_ranking'], total_users),
+        ('当たった回数', stats['hit_taken_ranking'], total_users),
     ]
     radar = {
         'labels': [

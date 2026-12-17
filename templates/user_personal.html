@@ -16,15 +16,15 @@
 
     <p>ID: {{ user.id }} {{ user.name }}</p>
 
-    {% if stats.overall_rank is not none %}
-        <h2>総合順位: {{ stats.overall_rank }}位 / {{ stats.overall_total }}人</h2>
-        <p>（順位合計: {{ stats.rank_sum }} / 平均順位: {{ stats.avg_rank }}位）</p>
+    {% if stats.overall_ranking is not none %}
+        <h2>総合順位: {{ stats.overall_ranking }}位 / {{ stats.overall_total }}人</h2>
+        <p>（順位合計: {{ stats.ranking_sum }} / 平均順位: {{ stats.avg_ranking }}位）</p>
     {% else %}
         <h2>総合順位: データ不足（勝敗記録なし）</h2>
     {% endif %}
 
     <div style="max-width: 420px; margin: 16px auto;">
-        <canvas id="rankRadarChart"></canvas>
+        <canvas id="rankingRadarChart"></canvas>
     </div>
 
     <table>
@@ -40,7 +40,7 @@
                 <td>勝率</td>
                 {% if stats.win_rate is not none %}
                     <td>{{ stats.win_rate }}%（{{ stats.wins }}勝 {{ stats.losses }}敗）</td>
-                    <td>{{ stats.win_rate_rank }}位 / {{ stats.win_rate_total }}人</td>
+                    <td>{{ stats.win_rate_ranking }}位 / {{ stats.win_rate_total }}人</td>
                 {% else %}
                     <td>データなし</td>
                     <td>-</td>
@@ -49,17 +49,17 @@
             <tr>
                 <td>当てた</td>
                 <td>{{ stats.hit_given }}回</td>
-                <td>{{ stats.hit_given_rank }}位 / {{ stats.total_users }}人</td>
+                <td>{{ stats.hit_given_ranking }}位 / {{ stats.total_users }}人</td>
             </tr>
             <tr>
                 <td>キャッチ</td>
                 <td>{{ stats.catch }}回</td>
-                <td>{{ stats.catch_rank }}位 / {{ stats.total_users }}人</td>
+                <td>{{ stats.catch_ranking }}位 / {{ stats.total_users }}人</td>
             </tr>
             <tr>
                 <td>当たった回数</td>
                 <td>{{ stats.hit_taken }}回</td>
-                <td>{{ stats.hit_taken_rank }}位 / {{ stats.total_users }}人</td>
+                <td>{{ stats.hit_taken_ranking }}位 / {{ stats.total_users }}人</td>
             </tr>
         </tbody>
     </table>
@@ -68,7 +68,7 @@
 
     <script>
         const radarData = {{ radar | tojson }};
-        const ctx = document.getElementById('rankRadarChart');
+        const ctx = document.getElementById('rankingRadarChart');
 
         new Chart(ctx, {
             type: 'radar',
