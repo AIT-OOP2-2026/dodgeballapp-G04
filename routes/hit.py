@@ -6,7 +6,7 @@ hit_bp = Blueprint('hit', __name__, url_prefix='/hits')
 
 @hit_bp.route('/')
 def list():
-    hits = Hit.select()
+    hits = Hit.select().order_by(Hit.id.desc())
     return render_template('hit_list.html', title='記録一覧', items=hits)
 
 
