@@ -1,5 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for
-from models import User, Result, Hit
+from models import User, Hit
+from .result_ranking import get_result_ranking
+from .hit_ranking import get_hit_ranking
+from .catch_ranking import get_catch_ranking
 
 # Blueprintの作成
 user_bp = Blueprint('user', __name__, url_prefix='/users')
@@ -29,45 +32,42 @@ def _rank_to_radar_score(rank, total_count):
     return round((total_count - rank) / (total_count - 1) * 100, 1)
 
 def get_user_ranking_data():
-    user_names = {u.id: u.name for u in User.select()}
+    result_rows = get_result_ranking()
+    hit_rows = get_hit_ranking()
+    catch_rows = get_catch_ranking()
+
+    # hit_rows は LEFT_OUTER JOIN のため全ユーザーが含まれる
+    user_names = {r['user_id']: r['name'] for r in hit_rows}
     user_ids = [uid for uid in user_names]
     total_users = len(user_ids)
 
     wins = {uid: 0 for uid in user_ids}
     losses = {uid: 0 for uid in user_ids}
-    hit_given = {uid: 0 for uid in user_ids}
-    catches = {uid: 0 for uid in user_ids}
+    win_rates = {uid: None for uid in user_ids}
+    win_rate_ranks = {uid: None for uid in user_ids}
+
+    for r in result_rows:
+        uid = r['user_id']
+        if uid in wins:
+            wins[uid] = r['wins']
+            losses[uid] = r['losses']
+            win_rates[uid] = r['win_rate']
+            win_rate_ranks[uid] = r['rank']
+
+    hit_given = {r['user_id']: r['hit_count'] for r in hit_rows}
+    catches = {r['user_id']: r['catch_count'] for r in catch_rows}
+
+    # 当たった回数だけ既存関数がないためここで集計
     hit_taken = {uid: 0 for uid in user_ids}
+    for h in Hit.select().where(Hit.action == '当てた'):
+        if h.target_id in hit_taken:
+            hit_taken[h.target_id] += 1
 
-    for r in Result.select():
-        if r.user_id not in wins:
-            continue
-        if r.outcome == 'win':
-            wins[r.user_id] += 1
-        elif r.outcome == 'lose':
-            losses[r.user_id] += 1
-
-    for h in Hit.select():
-        if h.action == '当てた':
-            if h.thrower_id in hit_given:
-                hit_given[h.thrower_id] += 1
-            if h.target_id in hit_taken:
-                hit_taken[h.target_id] += 1
-        elif h.action == 'キャッチ':
-            if h.target_id in catches:
-                catches[h.target_id] += 1
-
-    win_rates = {}
-    for uid in user_ids:
-        total = wins[uid] + losses[uid]
-        win_rates[uid] = round(wins[uid] / total * 100, 1) if total > 0 else None
-
-    win_rate_ranks = _calc_ranks(win_rates, reverse=True)
     hit_given_ranks = _calc_ranks(hit_given, reverse=True)
     catch_ranks = _calc_ranks(catches, reverse=True)
     hit_taken_ranks = _calc_ranks(hit_taken, reverse=False)
 
-    win_rate_total = sum(1 for v in win_rates.values() if v is not None)
+    win_rate_total = len(result_rows)
 
     overall_scores = {}
     for uid in user_ids:
@@ -196,10 +196,3 @@ def personal(user_id):
 
     return render_template('user_personal.html', user=user, stats=stats, radar=radar)
 
-@user_bp.app_context_processor
-def inject_overall_ranking():
-    d = get_user_ranking_data()
-    return {
-        'overall_top5': d['overall_ranking'][:5],
-        'overall_ranking': d['overall_ranking'],
-    }
