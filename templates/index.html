@@ -62,6 +62,23 @@
             grid-column: 1 / -1;
         }
 
+        /* チーム分け */
+        .team-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+         gap: 20px;
+        }
+
+        .team-box {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 15px;
+        }
+
+        .team-box h3 {
+            margin-top: 0;
+        }
+
         @media (max-width: 800px) {
             .dashboard {
                 flex-direction: column;
@@ -77,6 +94,10 @@
 
             .wide-box {
                 grid-column: auto;
+            }
+            
+            .team-container {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -133,6 +154,40 @@
 
                     <div class="chart-area">
                         <canvas id="catchRankingChart"></canvas>
+                    </div>
+
+                </div>
+                <!-- 総合順位によるチーム分け -->
+                <div class="graph-box wide-box">
+
+                    <h2>総合順位によるチーム分け</h2>
+
+                    <div class="team-container">
+
+                        <div class="team-box">
+                            <h3>チーム1</h3>
+
+                            <ul>
+                                {% for user in team1 | default([]) %}
+                                <li>{{ user.rank }}位：{{ user.name }}</li>
+                                {% else %}
+                                <li>対象ユーザーがいません</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="team-box">
+                            <h3>チーム2</h3>
+
+                            <ul>
+                                {% for user in team2 | default([]) %}
+                                <li>{{ user.rank }}位：{{ user.name }}</li>
+                                {% else %}
+                                <li>対象ユーザーがいません</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
                     </div>
 
                 </div>
